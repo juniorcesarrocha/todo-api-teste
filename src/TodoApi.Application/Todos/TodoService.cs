@@ -52,6 +52,14 @@ public sealed partial class TodoService(
         return item?.ToResponse();
     }
 
+    public async Task<IReadOnlyList<TodoResponse>> ListOverdueAsync(CancellationToken cancellationToken)
+    {
+        // DueDate é só data e o resto da API trabalha em UTC, então "hoje" é a data UTC atual.
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var items = await repository.ListOverdueAsync(today, cancellationToken);
+        return [.. items.Select(item => item.ToResponse())];
+    }
+
     public async Task<TodoResponse> CreateAsync(CreateTodoRequest request, CancellationToken cancellationToken)
     {
         var item = TodoItem.Create(

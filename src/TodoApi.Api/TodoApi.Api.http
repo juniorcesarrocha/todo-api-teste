@@ -19,6 +19,9 @@ GET {{baseUrl}}/api/v1/todos/stats
 ### Obter a tarefa pendente mais antiga (404 se não houver)
 GET {{baseUrl}}/api/v1/todos/pending/oldest
 
+### Listar tarefas vencidas (não concluídas, com DueDate antes de hoje em UTC)
+GET {{baseUrl}}/api/v1/todos/overdue
+
 ### Criar tarefa
 POST {{baseUrl}}/api/v1/todos
 Content-Type: application/json

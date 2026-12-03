@@ -40,6 +40,13 @@ internal sealed class InMemoryTodoRepository : ITodoRepository
             .ThenBy(t => t.Id)
             .FirstOrDefault());
 
+    public Task<IReadOnlyList<TodoItem>> ListOverdueAsync(DateOnly today, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<TodoItem>>([.. Items
+            .Where(t => !t.IsCompleted && t.DueDate < today)
+            .OrderBy(t => t.DueDate)
+            .ThenBy(t => t.CreatedAt)
+            .ThenBy(t => t.Id)]);
+
     public void Add(TodoItem item) => Items.Add(item);
 
     public void Remove(TodoItem item) => Items.Remove(item);
