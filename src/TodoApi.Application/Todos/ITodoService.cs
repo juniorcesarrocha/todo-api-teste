@@ -15,6 +15,11 @@ public interface ITodoService
     Task<TodoCountResponse> CountCompletedAsync(CancellationToken cancellationToken);
 
     /// <summary>
+    /// Retorna o total de tarefas e quantas estão concluídas e pendentes.
+    /// </summary>
+    Task<TodoStatsResponse> GetStatsAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Retorna a tarefa pendente criada há mais tempo, ou <c>null</c> se não houver tarefas pendentes.
     /// </summary>
     Task<TodoResponse?> GetOldestPendingAsync(CancellationToken cancellationToken);

@@ -56,6 +56,18 @@ internal sealed class TodoRepository(TodoDbContext dbContext) : ITodoRepository
     public Task<int> CountCompletedAsync(CancellationToken cancellationToken) =>
         dbContext.Todos.CountAsync(t => t.IsCompleted, cancellationToken);
 
+    public async Task<(int Total, int Completed)> GetStatsAsync(CancellationToken cancellationToken)
+    {
+        // Agrupa tudo numa chave constante para obter as duas contagens numa única consulta.
+        var stats = await dbContext.Todos
+            .GroupBy(_ => 1)
+            .Select(g => new { Total = g.Count(), Completed = g.Count(t => t.IsCompleted) })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        // Sem tarefas não há grupo, então a consulta não devolve linha.
+        return stats is null ? (0, 0) : (stats.Total, stats.Completed);
+    }
+
     public Task<TodoItem?> GetOldestPendingAsync(CancellationToken cancellationToken) =>
         dbContext.Todos
             .AsNoTracking()

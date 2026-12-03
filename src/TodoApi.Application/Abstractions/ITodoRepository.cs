@@ -11,6 +11,8 @@ public interface ITodoRepository
 
     Task<int> CountCompletedAsync(CancellationToken cancellationToken);
 
+    Task<(int Total, int Completed)> GetStatsAsync(CancellationToken cancellationToken);
+
     Task<TodoItem?> GetOldestPendingAsync(CancellationToken cancellationToken);
 
     void Add(TodoItem item);

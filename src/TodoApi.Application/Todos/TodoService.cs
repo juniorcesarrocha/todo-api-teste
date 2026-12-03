@@ -40,6 +40,12 @@ public sealed partial class TodoService(
     public async Task<TodoCountResponse> CountCompletedAsync(CancellationToken cancellationToken) =>
         new(await repository.CountCompletedAsync(cancellationToken));
 
+    public async Task<TodoStatsResponse> GetStatsAsync(CancellationToken cancellationToken)
+    {
+        var (total, completed) = await repository.GetStatsAsync(cancellationToken);
+        return new TodoStatsResponse(total, completed, total - completed);
+    }
+
     public async Task<TodoResponse?> GetOldestPendingAsync(CancellationToken cancellationToken)
     {
         var item = await repository.GetOldestPendingAsync(cancellationToken);
