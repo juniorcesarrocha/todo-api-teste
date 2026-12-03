@@ -76,6 +76,15 @@ internal sealed class TodoRepository(TodoDbContext dbContext) : ITodoRepository
             .ThenBy(t => t.Id)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<TodoItem>> ListOverdueAsync(DateOnly today, CancellationToken cancellationToken) =>
+        await dbContext.Todos
+            .AsNoTracking()
+            .Where(t => !t.IsCompleted && t.DueDate != null && t.DueDate < today)
+            .OrderBy(t => t.DueDate)
+            .ThenBy(t => t.CreatedAt)
+            .ThenBy(t => t.Id)
+            .ToListAsync(cancellationToken);
+
     public void Add(TodoItem item) => dbContext.Todos.Add(item);
 
     public void Remove(TodoItem item) => dbContext.Todos.Remove(item);

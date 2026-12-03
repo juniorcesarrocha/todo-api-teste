@@ -24,6 +24,14 @@ public interface ITodoService
     /// </summary>
     Task<TodoResponse?> GetOldestPendingAsync(CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Retorna as tarefas vencidas: não concluídas e com <c>DueDate</c> anterior à data de hoje (em UTC).
+    /// Uma tarefa que vence hoje ainda não está vencida, e tarefas sem <c>DueDate</c> nunca entram.
+    /// A lista vem ordenada por <c>DueDate</c> ascendente (a mais atrasada primeiro) e, no empate,
+    /// por <c>CreatedAt</c> e <c>Id</c> ascendentes.
+    /// </summary>
+    Task<IReadOnlyList<TodoResponse>> ListOverdueAsync(CancellationToken cancellationToken);
+
     Task<TodoResponse> CreateAsync(CreateTodoRequest request, CancellationToken cancellationToken);
 
     Task<TodoResponse?> UpdateAsync(Guid id, UpdateTodoRequest request, CancellationToken cancellationToken);
