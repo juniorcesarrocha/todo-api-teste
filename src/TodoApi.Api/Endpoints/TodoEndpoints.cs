@@ -29,6 +29,10 @@ public static class TodoEndpoints
             .WithName("CountCompletedTodos")
             .WithSummary("Conta as tarefas concluídas");
 
+        group.MapGet("/stats", GetStatsAsync)
+            .WithName("GetTodoStats")
+            .WithSummary("Obtém o total de tarefas, as concluídas e as pendentes");
+
         group.MapGet("/pending/oldest", GetOldestPendingAsync)
             .WithName("GetOldestPendingTodo")
             .WithSummary("Obtém a tarefa pendente mais antiga");
@@ -76,6 +80,11 @@ public static class TodoEndpoints
         ITodoService service,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.CountCompletedAsync(cancellationToken));
+
+    private static async Task<Ok<TodoStatsResponse>> GetStatsAsync(
+        ITodoService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.GetStatsAsync(cancellationToken));
 
     private static async Task<Results<Ok<TodoResponse>, NotFound>> GetOldestPendingAsync(
         ITodoService service,

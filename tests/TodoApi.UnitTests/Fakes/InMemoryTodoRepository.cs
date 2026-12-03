@@ -30,6 +30,9 @@ internal sealed class InMemoryTodoRepository : ITodoRepository
     public Task<int> CountCompletedAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Items.Count(t => t.IsCompleted));
 
+    public Task<(int Total, int Completed)> GetStatsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult((Items.Count, Items.Count(t => t.IsCompleted)));
+
     public Task<TodoItem?> GetOldestPendingAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Items
             .Where(t => !t.IsCompleted)

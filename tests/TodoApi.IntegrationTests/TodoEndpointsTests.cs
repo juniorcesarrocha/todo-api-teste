@@ -167,6 +167,27 @@ public sealed class TodoEndpointsTests(TodoApiFactory factory) : IClassFixture<T
     }
 
     [Fact]
+    public async Task GetStats_ReturnsTotalCompletedAndPending()
+    {
+        // Usa uma fábrica própria para ter um banco vazio, já que o da classe é compartilhado.
+        await using var isolatedFactory = new TodoApiFactory();
+        using var client = isolatedFactory.CreateClient();
+        var url = $"{BaseUrl}/stats";
+
+        Assert.Equal(new TodoStatsResponse(0, 0, 0), await client.GetFromJsonAsync<TodoStatsResponse>(url, JsonOptions));
+
+        var first = await CreateAsync(client, "Primeira");
+        await CreateAsync(client, "Segunda");
+        await CreateAsync(client, "Terceira");
+        await client.PatchAsync($"{BaseUrl}/{first.Id}/complete", null);
+
+        Assert.Equal(new TodoStatsResponse(3, 1, 2), await client.GetFromJsonAsync<TodoStatsResponse>(url, JsonOptions));
+
+        await client.PatchAsync($"{BaseUrl}/{first.Id}/reopen", null);
+        Assert.Equal(new TodoStatsResponse(3, 0, 3), await client.GetFromJsonAsync<TodoStatsResponse>(url, JsonOptions));
+    }
+
+    [Fact]
     public async Task GetOldestPending_ReturnsOldestNotCompletedOr404()
     {
         // Usa uma fábrica própria para ter um banco vazio, já que o da classe é compartilhado.

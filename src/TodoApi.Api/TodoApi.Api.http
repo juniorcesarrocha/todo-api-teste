@@ -13,6 +13,9 @@ GET {{baseUrl}}/api/v1/todos?tags=casa&tags=urgente
 ### Contar tarefas concluídas
 GET {{baseUrl}}/api/v1/todos/completed/count
 
+### Estatísticas: total, concluídas e pendentes
+GET {{baseUrl}}/api/v1/todos/stats
+
 ### Obter a tarefa pendente mais antiga (404 se não houver)
 GET {{baseUrl}}/api/v1/todos/pending/oldest
 

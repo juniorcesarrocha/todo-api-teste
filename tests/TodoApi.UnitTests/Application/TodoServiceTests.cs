@@ -115,6 +115,27 @@ public sealed class TodoServiceTests
     }
 
     [Fact]
+    public async Task GetStatsAsync_WithoutTodos_ReturnsZeros()
+    {
+        var result = await _service.GetStatsAsync(Ct);
+
+        Assert.Equal(new TodoStatsResponse(0, 0, 0), result);
+    }
+
+    [Fact]
+    public async Task GetStatsAsync_CountsTotalCompletedAndPending()
+    {
+        var first = await _service.CreateAsync(new CreateTodoRequest("Primeira", null), Ct);
+        await _service.CreateAsync(new CreateTodoRequest("Segunda", null), Ct);
+        await _service.CreateAsync(new CreateTodoRequest("Terceira", null), Ct);
+        await _service.CompleteAsync(first.Id, Ct);
+
+        var result = await _service.GetStatsAsync(Ct);
+
+        Assert.Equal(new TodoStatsResponse(3, 1, 2), result);
+    }
+
+    [Fact]
     public async Task GetOldestPendingAsync_ReturnsOldestNotCompletedTodo()
     {
         var oldest = await _service.CreateAsync(new CreateTodoRequest("Mais antiga", null), Ct);
