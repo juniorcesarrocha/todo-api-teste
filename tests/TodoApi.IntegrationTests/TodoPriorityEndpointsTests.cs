@@ -26,17 +26,42 @@ public sealed class TodoPriorityEndpointsTests(TodoApiFactory factory) : IClassF
             "Prioridade", "Desc", TodoPriority.Low, new DateOnly(2026, 12, 1), ["casa"]));
         await _client.PatchAsync($"{BaseUrl}/{created.Id}/complete", null);
         var before = (await _client.GetFromJsonAsync<TodoResponse>($"{BaseUrl}/{created.Id}", JsonOptions))!;
+        factory.Clock.Advance(TimeSpan.FromMinutes(5));
+        var changedAt = factory.Clock.Now;
+        Assert.NotEqual(changedAt, before.UpdatedAt);
 
         var response = await PatchPriorityAsync(created.Id, """{ "priority": "High" }""");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var updated = (await response.Content.ReadFromJsonAsync<TodoResponse>(JsonOptions))!;
         Assert.Equal(TodoPriority.High, updated.Priority);
-        Assert.True(updated.UpdatedAt >= before.UpdatedAt);
+        Assert.Equal(changedAt, updated.UpdatedAt);
         AssertSameExceptPriority(before, updated);
 
         var fetched = (await _client.GetFromJsonAsync<TodoResponse>($"{BaseUrl}/{created.Id}", JsonOptions))!;
         Assert.Equal(TodoPriority.High, fetched.Priority);
+        Assert.Equal(changedAt, fetched.UpdatedAt);
+        AssertSameExceptPriority(before, fetched);
+    }
+
+    [Fact]
+    public async Task PatchPriority_WithSamePriority_Returns200AndKeepsUpdatedAt()
+    {
+        var created = await CreateAsync(new CreateTodoRequest("Mesma prioridade", null, TodoPriority.High));
+        var before = (await _client.GetFromJsonAsync<TodoResponse>($"{BaseUrl}/{created.Id}", JsonOptions))!;
+        factory.Clock.Advance(TimeSpan.FromMinutes(5));
+
+        var response = await PatchPriorityAsync(created.Id, """{ "priority": "High" }""");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var unchanged = (await response.Content.ReadFromJsonAsync<TodoResponse>(JsonOptions))!;
+        Assert.Equal(TodoPriority.High, unchanged.Priority);
+        Assert.Equal(before.UpdatedAt, unchanged.UpdatedAt);
+        AssertSameExceptPriority(before, unchanged);
+
+        var fetched = (await _client.GetFromJsonAsync<TodoResponse>($"{BaseUrl}/{created.Id}", JsonOptions))!;
+        Assert.Equal(TodoPriority.High, fetched.Priority);
+        Assert.Equal(before.UpdatedAt, fetched.UpdatedAt);
         AssertSameExceptPriority(before, fetched);
     }
 

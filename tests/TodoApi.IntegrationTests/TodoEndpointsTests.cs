@@ -198,6 +198,8 @@ public sealed class TodoEndpointsTests(TodoApiFactory factory) : IClassFixture<T
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(url)).StatusCode);
 
         var first = await CreateAsync(client, "Primeira");
+        // O relógio da fábrica é fixo: avança para que "Primeira" seja de fato a mais antiga.
+        isolatedFactory.Clock.Advance(TimeSpan.FromSeconds(1));
         var second = await CreateAsync(client, "Segunda");
         await client.PatchAsync($"{BaseUrl}/{first.Id}/complete", null);
 
