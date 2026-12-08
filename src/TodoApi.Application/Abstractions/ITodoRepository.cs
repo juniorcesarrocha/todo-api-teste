@@ -15,6 +15,12 @@ public interface ITodoRepository
 
     Task<TodoItem?> GetOldestPendingAsync(CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Tarefas não concluídas com <c>DueDate</c> estritamente anterior a <paramref name="today"/>,
+    /// ordenadas por <c>DueDate</c>, <c>CreatedAt</c> e <c>Id</c> ascendentes.
+    /// </summary>
+    Task<IReadOnlyList<TodoItem>> ListOverdueAsync(DateOnly today, CancellationToken cancellationToken);
+
     void Add(TodoItem item);
 
     void Remove(TodoItem item);

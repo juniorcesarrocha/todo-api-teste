@@ -25,6 +25,7 @@ O arquivo [`src/TodoApi.Api/TodoApi.Api.http`](src/TodoApi.Api/TodoApi.Api.http)
 | `GET` | `/api/v1/todos/{id}` | Obtém uma tarefa pelo id | `200` |
 | `GET` | `/api/v1/todos/completed/count` | Conta as tarefas concluídas | `200` |
 | `GET` | `/api/v1/todos/pending/oldest` | Obtém a tarefa pendente mais antiga | `200` |
+| `GET` | `/api/v1/todos/overdue` | Lista as tarefas vencidas e não concluídas | `200` |
 | `POST` | `/api/v1/todos` | Cria uma tarefa | `201` |
 | `PUT` | `/api/v1/todos/{id}` | Atualiza os dados de uma tarefa | `200` |
 | `PATCH` | `/api/v1/todos/{id}/complete` | Marca uma tarefa como concluída | `204` |
@@ -130,6 +131,15 @@ Retorna a tarefa não concluída com o `createdAt` mais antigo.
 |---|---|
 | `200` | Retorna o `TodoResponse` |
 | `404` | Não há tarefas pendentes |
+
+### `GET /api/v1/todos/overdue`
+
+Retorna `200` com um array de `TodoResponse` (vazio se nada estiver vencido). Uma tarefa está vencida quando:
+
+- não está concluída (`isCompleted` é `false`);
+- tem `dueDate` e ela é **anterior** à data de hoje em UTC. Uma tarefa que vence hoje ainda não está vencida.
+
+Tarefas sem `dueDate` nunca aparecem. A lista vem ordenada por `dueDate` ascendente, ou seja, da mais atrasada para a mais recente. No empate, vale a ordem de criação (`createdAt` e depois `id`, ascendentes). A resposta não é paginada.
 
 ### `POST /api/v1/todos`
 

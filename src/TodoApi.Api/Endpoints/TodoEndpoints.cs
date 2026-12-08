@@ -37,6 +37,10 @@ public static class TodoEndpoints
             .WithName("GetOldestPendingTodo")
             .WithSummary("Obtém a tarefa pendente mais antiga");
 
+        group.MapGet("/overdue", ListOverdueAsync)
+            .WithName("ListOverdueTodos")
+            .WithSummary("Lista as tarefas vencidas e não concluídas, da mais atrasada para a mais recente");
+
         group.MapPost("/", CreateAsync)
             .WithName("CreateTodo")
             .WithSummary("Cria uma nova tarefa")
@@ -92,6 +96,11 @@ public static class TodoEndpoints
         await service.GetOldestPendingAsync(cancellationToken) is { } todo
             ? TypedResults.Ok(todo)
             : TypedResults.NotFound();
+
+    private static async Task<Ok<IReadOnlyList<TodoResponse>>> ListOverdueAsync(
+        ITodoService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ListOverdueAsync(cancellationToken));
 
     private static async Task<CreatedAtRoute<TodoResponse>> CreateAsync(
         CreateTodoRequest request,
