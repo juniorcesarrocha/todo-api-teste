@@ -36,6 +36,11 @@ public interface ITodoService
 
     Task<TodoResponse?> UpdateAsync(Guid id, UpdateTodoRequest request, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Altera somente a prioridade da tarefa. Lança <c>DomainException</c> se a prioridade for ausente ou inválida.
+    /// </summary>
+    Task<TodoResponse?> UpdatePriorityAsync(Guid id, UpdateTodoPriorityRequest request, CancellationToken cancellationToken);
+
     Task<bool> CompleteAsync(Guid id, CancellationToken cancellationToken);
 
     Task<bool> ReopenAsync(Guid id, CancellationToken cancellationToken);

@@ -3,6 +3,7 @@ using TodoApi.Application.Abstractions;
 using TodoApi.Application.Common;
 using TodoApi.Application.Todos.Dtos;
 using TodoApi.Domain.Entities;
+using TodoApi.Domain.Exceptions;
 
 namespace TodoApi.Application.Todos;
 
@@ -86,6 +87,29 @@ public sealed partial class TodoService(
         }
 
         item.Update(request.Title, request.Description, request.Priority, request.DueDate, request.Tags, timeProvider.GetUtcNow());
+        await repository.SaveChangesAsync(cancellationToken);
+
+        return item.ToResponse();
+    }
+
+    public async Task<TodoResponse?> UpdatePriorityAsync(
+        Guid id,
+        UpdateTodoPriorityRequest request,
+        CancellationToken cancellationToken)
+    {
+        // A validação do endpoint já barra o campo ausente; aqui protege quem chama o serviço direto.
+        if (request.Priority is not { } priority)
+        {
+            throw new DomainException("A prioridade da tarefa é obrigatória.");
+        }
+
+        var item = await repository.GetByIdAsync(id, cancellationToken);
+        if (item is null)
+        {
+            return null;
+        }
+
+        item.ChangePriority(priority, timeProvider.GetUtcNow());
         await repository.SaveChangesAsync(cancellationToken);
 
         return item.ToResponse();
