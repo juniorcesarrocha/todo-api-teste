@@ -75,6 +75,14 @@ Content-Type: application/json
   "tags": ["trabalho"]
 }
 
+### Alterar somente a prioridade
+PATCH {{baseUrl}}/api/v1/todos/{{todoId}}/priority
+Content-Type: application/json
+
+{
+  "priority": "High"
+}
+
 ### Concluir tarefa
 PATCH {{baseUrl}}/api/v1/todos/{{todoId}}/complete
 
