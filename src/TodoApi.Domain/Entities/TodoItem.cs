@@ -64,6 +64,22 @@ public sealed class TodoItem
         DateTimeOffset now) =>
         ApplyChanges(title, description, priority, dueDate, tags, now);
 
+    /// <summary>
+    /// Altera somente a prioridade. É idempotente: com a mesma prioridade nada muda, nem <see cref="UpdatedAt"/>.
+    /// </summary>
+    public void ChangePriority(TodoPriority priority, DateTimeOffset now)
+    {
+        EnsureValidPriority(priority);
+
+        if (Priority == priority)
+        {
+            return;
+        }
+
+        Priority = priority;
+        UpdatedAt = now;
+    }
+
     public void Complete(DateTimeOffset now)
     {
         if (IsCompleted)
@@ -113,10 +129,7 @@ public sealed class TodoItem
             throw new DomainException($"A descrição deve ter no máximo {DescriptionMaxLength} caracteres.");
         }
 
-        if (!Enum.IsDefined(priority))
-        {
-            throw new DomainException($"Prioridade inválida: {priority}.");
-        }
+        EnsureValidPriority(priority);
 
         // Valida tudo antes de atribuir: uma alteração rejeitada não deixa a entidade pela metade.
         var normalizedTags = tags is null ? Tags : NormalizeTags(tags);
@@ -127,6 +140,14 @@ public sealed class TodoItem
         DueDate = dueDate;
         Tags = normalizedTags;
         UpdatedAt = now;
+    }
+
+    private static void EnsureValidPriority(TodoPriority priority)
+    {
+        if (!Enum.IsDefined(priority))
+        {
+            throw new DomainException($"Prioridade inválida: {priority}.");
+        }
     }
 
     private static List<string> NormalizeTags(IEnumerable<string?> tags)

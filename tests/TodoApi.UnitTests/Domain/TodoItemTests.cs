@@ -65,4 +65,44 @@ public sealed class TodoItemTests
 
         Assert.Equal(Now.AddHours(1), item.CompletedAt);
     }
+
+    [Fact]
+    public void ChangePriority_ChangesOnlyPriorityAndUpdatedAt()
+    {
+        var item = TodoItem.Create("Tarefa", "Desc", TodoPriority.Low, new DateOnly(2026, 12, 1), ["casa"], Now);
+        item.Complete(Now);
+        var later = Now.AddHours(1);
+
+        item.ChangePriority(TodoPriority.High, later);
+
+        Assert.Equal(TodoPriority.High, item.Priority);
+        Assert.Equal(later, item.UpdatedAt);
+        Assert.Equal("Tarefa", item.Title);
+        Assert.Equal("Desc", item.Description);
+        Assert.Equal(new DateOnly(2026, 12, 1), item.DueDate);
+        Assert.Equal(["casa"], item.Tags);
+        Assert.True(item.IsCompleted);
+        Assert.Equal(Now, item.CompletedAt);
+        Assert.Equal(Now, item.CreatedAt);
+    }
+
+    [Fact]
+    public void ChangePriority_WithSamePriority_KeepsUpdatedAt()
+    {
+        var item = TodoItem.Create("Tarefa", null, TodoPriority.Medium, null, null, Now);
+
+        item.ChangePriority(TodoPriority.Medium, Now.AddHours(1));
+
+        Assert.Equal(Now, item.UpdatedAt);
+    }
+
+    [Fact]
+    public void ChangePriority_WithUndefinedPriority_ThrowsAndKeepsState()
+    {
+        var item = TodoItem.Create("Tarefa", null, TodoPriority.Medium, null, null, Now);
+
+        Assert.Throws<DomainException>(() => item.ChangePriority((TodoPriority)99, Now.AddHours(1)));
+        Assert.Equal(TodoPriority.Medium, item.Priority);
+        Assert.Equal(Now, item.UpdatedAt);
+    }
 }
