@@ -509,8 +509,13 @@ public sealed class TodoTagsEndpointsTests(TodoApiFactory factory) : IClassFixtu
     private Task<HttpResponseMessage> PutAsync(Guid id, UpdateTodoRequest request) =>
         _client.PutAsJsonAsync($"{BaseUrl}/{id}", request, JsonOptions);
 
-    private async Task<TodoResponse> CreateAsync(string title, string[] tags, TodoPriority priority = TodoPriority.Medium) =>
-        await ReadTodoAsync(await PostAsync(new CreateTodoRequest(title, null, priority, Tags: tags)));
+    private async Task<TodoResponse> CreateAsync(string title, string[] tags, TodoPriority priority = TodoPriority.Medium)
+    {
+        var todo = await ReadTodoAsync(await PostAsync(new CreateTodoRequest(title, null, priority, Tags: tags)));
+        // O relógio da fábrica é fixo: avança para que a ordem de criação defina a ordenação da listagem.
+        factory.Clock.Advance(TimeSpan.FromSeconds(1));
+        return todo;
+    }
 
     private async Task<TodoResponse> GetAsync(Guid id) =>
         (await _client.GetFromJsonAsync<TodoResponse>($"{BaseUrl}/{id}", JsonOptions))!;

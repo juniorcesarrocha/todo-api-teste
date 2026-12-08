@@ -51,6 +51,11 @@ public static class TodoEndpoints
             .WithSummary("Atualiza os dados de uma tarefa")
             .ProducesValidationProblem();
 
+        group.MapPatch("/{id:guid}/priority", UpdatePriorityAsync)
+            .WithName("UpdateTodoPriority")
+            .WithSummary("Altera somente a prioridade de uma tarefa")
+            .ProducesValidationProblem();
+
         group.MapPatch("/{id:guid}/complete", CompleteAsync)
             .WithName("CompleteTodo")
             .WithSummary("Marca uma tarefa como concluída");
@@ -117,6 +122,15 @@ public static class TodoEndpoints
         ITodoService service,
         CancellationToken cancellationToken) =>
         await service.UpdateAsync(id, request, cancellationToken) is { } todo
+            ? TypedResults.Ok(todo)
+            : TypedResults.NotFound();
+
+    private static async Task<Results<Ok<TodoResponse>, NotFound>> UpdatePriorityAsync(
+        Guid id,
+        UpdateTodoPriorityRequest request,
+        ITodoService service,
+        CancellationToken cancellationToken) =>
+        await service.UpdatePriorityAsync(id, request, cancellationToken) is { } todo
             ? TypedResults.Ok(todo)
             : TypedResults.NotFound();
 

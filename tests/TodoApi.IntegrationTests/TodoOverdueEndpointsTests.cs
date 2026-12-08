@@ -2,8 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using TodoApi.Application.Todos.Dtos;
 using TodoApi.Domain.Enums;
 
@@ -13,9 +11,8 @@ public sealed class TodoOverdueEndpointsTests
 {
     private const string BaseUrl = "/api/v1/todos";
 
-    // "Hoje" é 2026-11-02 em UTC; o relógio da API fica fixo nesse instante.
+    // "Hoje" é 2026-11-02 em UTC: o relógio da fábrica fica parado em TodoApiFactory.StartTime.
     private static readonly DateOnly Today = new(2026, 11, 2);
-    private static readonly DateTimeOffset Now = new(2026, 11, 2, 12, 0, 0, TimeSpan.Zero);
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -25,11 +22,9 @@ public sealed class TodoOverdueEndpointsTests
     [Fact]
     public async Task GetOverdue_ReturnsOnlyPastDueNotCompleted_OrderedByDueDate()
     {
-        // Fábrica própria: banco vazio e TimeProvider fixo, sem interferir nos outros testes.
-        await using var baseFactory = new TodoApiFactory();
-        await using var factory = baseFactory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services =>
-                services.AddSingleton<TimeProvider>(new FixedTimeProvider(Now))));
+        // Fábrica própria: banco vazio, sem interferir nos outros testes.
+        await using var factory = new TodoApiFactory();
+        Assert.Equal(Today, DateOnly.FromDateTime(factory.Clock.Now.UtcDateTime));
         using var client = factory.CreateClient();
         var url = $"{BaseUrl}/overdue";
 
@@ -61,10 +56,5 @@ public sealed class TodoOverdueEndpointsTests
             BaseUrl, new CreateTodoRequest(title, null, TodoPriority.Medium, dueDate), JsonOptions);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<TodoResponse>(JsonOptions))!;
-    }
-
-    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
     }
 }

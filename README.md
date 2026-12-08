@@ -28,6 +28,7 @@ O arquivo [`src/TodoApi.Api/TodoApi.Api.http`](src/TodoApi.Api/TodoApi.Api.http)
 | `GET` | `/api/v1/todos/overdue` | Lista as tarefas vencidas e não concluídas | `200` |
 | `POST` | `/api/v1/todos` | Cria uma tarefa | `201` |
 | `PUT` | `/api/v1/todos/{id}` | Atualiza os dados de uma tarefa | `200` |
+| `PATCH` | `/api/v1/todos/{id}/priority` | Altera somente a prioridade de uma tarefa | `200` |
 | `PATCH` | `/api/v1/todos/{id}/complete` | Marca uma tarefa como concluída | `204` |
 | `PATCH` | `/api/v1/todos/{id}/reopen` | Reabre uma tarefa concluída | `204` |
 | `DELETE` | `/api/v1/todos/{id}` | Remove uma tarefa | `204` |
@@ -191,6 +192,24 @@ O campo `tags` é a exceção:
 |---|---|
 | `200` | Retorna o `TodoResponse` atualizado |
 | `400` | Corpo inválido |
+| `404` | Tarefa não encontrada |
+
+### `PATCH /api/v1/todos/{id}/priority`
+
+Altera somente a `priority`; nenhum outro campo muda. `updatedAt` passa a ser o horário da alteração, exceto quando a prioridade enviada é igual à atual (a operação é idempotente e não altera nada).
+
+```json
+{
+  "priority": "High"
+}
+```
+
+O campo `priority` é obrigatório e aceita `Low`, `Medium` ou `High`.
+
+| Status | Quando |
+|---|---|
+| `200` | Retorna o `TodoResponse` atualizado |
+| `400` | Corpo inválido: `priority` ausente ou `null` (resposta com `errors`), valor desconhecido ou JSON malformado |
 | `404` | Tarefa não encontrada |
 
 ### `PATCH /api/v1/todos/{id}/complete`
